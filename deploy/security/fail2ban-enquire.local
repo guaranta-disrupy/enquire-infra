@@ -1,0 +1,24 @@
+# Enquire: proteção do SSH (2026-12-02)
+[DEFAULT]
+backend = systemd
+banaction = ufw
+ignoreip = 127.0.0.1/8 ::1
+findtime = 10m
+maxretry = 5
+bantime = 1h
+bantime.increment = true
+bantime.maxtime = 1w
+
+[sshd]
+enabled = true
+mode = aggressive
+# Ubuntu 24.04: a unidade é ssh.service (o padrão do fail2ban procura sshd.service)
+journalmatch = _SYSTEMD_UNIT=ssh.service + _COMM=sshd
+
+[recidive]
+enabled = true
+backend = auto
+logpath = /var/log/fail2ban.log
+bantime = 1w
+findtime = 1d
+maxretry = 3
