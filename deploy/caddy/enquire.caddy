@@ -96,6 +96,26 @@
 		reverse_proxy {$REVERB_UPSTREAM}
 	}
 
+	# --- API sem autenticacao no Laravel ----------------------------------
+	# Entregam o respondent-level data (dado individual), os rotulos e o
+	# inventario de pesquisas; /api/uploads aceita arquivo de qualquer um e
+	# devolve URL publica; /api/email_check devolve o time inteiro e EMITE UM
+	# TOKEN de API. Nenhuma delas exige autenticacao
+	# (routes/api.php: so throttle), entao o porteiro fica aqui: navegador
+	# precisa de sessao do Fluent; o servidor (TNG Report, jobs) fala por
+	# 127.0.0.1:8000, que e outro bloco (php.caddy) e nao passa por aqui.
+	# Isso e contencao de borda - o conserto definitivo e middleware de auth
+	# na rota do Laravel.
+	@api_dado path /api/rld/* /api/survey-labels/* /api/survey-schema/* /api/test /api/uploads /api/email_check
+	@dado_bruto {
+		path /api/rld/* /api/survey-labels/* /api/survey-schema/* /api/test /api/uploads /api/email_check
+		not remote_ip {$SERVER_IPS}
+	}
+	route @api_dado {
+		import fluent_session_if @dado_bruto
+		reverse_proxy {$FLUENT_UPSTREAM}
+	}
+
 	# --- Fluent -----------------------------------------------------------
 	reverse_proxy {$FLUENT_UPSTREAM}
 }
